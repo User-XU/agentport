@@ -1,5 +1,7 @@
 # Usage Recipes
 
+Daily work starts with shared rules and existing project files. Use the first two recipes only for explicit setup requests.
+
 ## 1. Bootstrap A New Machine
 
 ```bash
@@ -16,6 +18,8 @@ yourself from the instructions and memories under ~/AgentContext/agent-entry/.
 ```
 
 ## 2. Add Project Context To A Repository
+
+Preview the selected location with `--dry-run`. Preserve existing files.
 
 ```bash
 /opt/anaconda3/bin/python scripts/agentport.py init-project --target /path/to/project

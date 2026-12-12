@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.4.0 · Local working version
+## 0.5.0 · Explicit project setup and policy checks
+
+- Both project setup commands now require `--target`. Opening a folder or reading
+  a handoff leaves the folder alone.
+- Use `policy --example` to inspect the expected settings. `context --require-policy`
+  checks them before exporting any text. Older profiles without a policy still work
+  in the default mode.
+- Separate one-time setup from daily instructions. Check that a reader can use
+  the finished work without the original conversation.
+
+## 0.4.0 · Continuity
 
 - Add optional, read-only handoff and commit comparisons with explicit unknowns.
 - Keep existing project logs and Markdown packets compatible.

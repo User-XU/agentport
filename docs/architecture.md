@@ -1,30 +1,45 @@
 # Architecture
 
-## Five responsibilities in one task
+## What the next assistant needs
 
-A single assistant can handle a task using the project's files and the local CLI.
-The assistant checks current evidence before acting. A new client gets only
-the material it can actually access.
+In the [ranking example](../examples/ranking-demo.md), the last assistant
+suspects that two teams count impressions differently. A useful handoff names
+the open question and the evidence to check. It leaves the next assistant free
+to start with a query, a sample or a test.
 
-| Step | Decision | Evidence or action |
-| --- | --- | --- |
-| 1. Shared rules | What outcome is requested and what is authorized? | Current user request, personal rules and project limits. A prior handoff grants no permission. |
-| 2. Context | Which facts can change the decision? | Read the personal sections, add the chosen project's rules and, for continuations, the exact task. Keep raw evidence in its own project. |
-| 3. Execution | What can the current assistant do? | Use available tools to make the smallest change that meets the goal. Report any access gap. |
-| 4. Verification | Does the result meet the project's checks? | Inspect actual outputs and run project tests. Fix a failed step and rerun the affected checks. Record missing evidence as unknown. |
-| 5. Delivery and continuity | What should the user receive, and what needs to survive? | Deliver verified results and limitations. When authorized, preview and append a short handoff against the original revision. Maintain durable knowledge separately. |
+Three parts of the design matter here.
 
-For example, a new Work session can read a handoff saying a change is unpublished.
-If the current remote already contains that change, report the remote evidence.
-Check the active local files separately. A successful export cannot establish that
-a different client loaded them. Read-only verification leaves the log unchanged.
+- **User and project context** supplies preferences and the exact task record.
+  The record belongs to a project. The same task name in another directory
+  refers to a different investigation.
+- **The assistant** chooses a method. If inspecting the query reveals different
+  filters, repeating the original calculation adds little. Recompute both rates
+  with the same filters instead.
+- **Permissions and verification** constrain what the assistant can do and what
+  it can claim. A record mentioning publication grants no permission to publish.
+  The report needs the counts behind each rate.
+
+These parts cover five responsibilities in 0.5. Shared rules govern the work,
+context locates the evidence, the assistant executes the task, checks establish
+the result, and a handoff preserves unfinished work when needed.
+
+## Verify the delivered artifact
+
+Give the report to a reader who has never seen the chat. Can they tell which
+impressions counted, how missing dwell time was handled, and whether correcting
+the denominator changed the result? If any answer lives only in the chat, put
+it in the report. A layout test cannot detect a missing denominator.
+
+The CLI can check narrower claims. For example, `context --require-policy`
+validates the [policy fields](../SCHEMA.md) before it emits a summary. Different
+wording in a marked paragraph can change the personal revision without changing
+the policy. A reviewer must still check that the prose agrees with the policy.
 
 ## Files and commands
 
 ### Entry points
 
-Agent entry files are the first documents an agent reads when it enters a
-machine or project.
+Machine onboarding links to daily instructions once. Daily guidance never calls onboarding. Project setup requires a separate request and explicit target. Ordinary directories need no scaffolding.
 
 Purpose:
 
@@ -72,7 +87,7 @@ The registry is intentionally compatible with Git and Obsidian-like vaults.
 Initialization scripts create consistent starting structures:
 
 - `scripts/agentport.py init-machine` creates machine-level `agent-entry/`.
-- `scripts/agentport.py init-project` creates project-level `.agent-context/` files.
+- `scripts/agentport.py init-project --target PATH` explicitly creates project-level `.agent-context/` files.
 - templates are copied without overwriting by default.
 
 New machines should inherit structure, then recalibrate local tools and paths.

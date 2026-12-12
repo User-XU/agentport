@@ -11,6 +11,15 @@ from context_privacy import risk
 from context_schema import template_root
 
 
+def explicit_target(value: str) -> Path:
+    if not value.strip():
+        raise argparse.ArgumentTypeError("Choose an explicit project directory")
+    target = Path(value).expanduser()
+    if target.is_symlink():
+        raise argparse.ArgumentTypeError("Choose a direct project directory")
+    return target.resolve()
+
+
 def render_template(text: str, project_name: str) -> str:
     """Render simple placeholders in template text."""
 
@@ -45,12 +54,12 @@ def copy_project_template(target: Path, *, force: bool = False, dry_run: bool = 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", default=".", help="Target project directory")
+    parser.add_argument("--target", required=True, type=explicit_target, help="Explicit target project directory")
     parser.add_argument("--force", action="store_true", help="Overwrite existing files")
     parser.add_argument("--dry-run", action="store_true", help="Show actions without writing")
     args = parser.parse_args()
 
-    target = Path(args.target).expanduser().resolve()
+    target = args.target
     result = copy_project_template(target, force=args.force, dry_run=args.dry_run)
     for key in ("created", "skipped"):
         print(f"{key}: {len(result[key])}")

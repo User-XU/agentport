@@ -125,3 +125,23 @@ local_head and supplied_remote_head each report match, different or unknown
 against an optional expected commit. A tip comparison cannot prove merge history.
 host_loaded is unknown until checked independently. git_authorized_by_record is
 always false. No review input grants permission or changes a branch.
+
+## Public policy (0.5)
+
+`instructions/policy.json` is a UTF-8 object of at most 4096 bytes in an explicitly
+selected public root. The closed `agentport/policy/1` profile is available from
+`policy --example`. Its exact fields are listed below.
+
+| Field | Required value |
+| --- | --- |
+| `schema` | `agentport/policy/1` |
+| `git.commit`, `git.push`, `git.branch`, `git.merge` | `explicit_request` |
+| `memory.persistent_write` | `explicit_authorization` |
+| `context.cross_project_history` | `explicit_scope` |
+| `project.initialize` | `explicit_request` |
+
+Missing fields, duplicates, links, additions and unsupported values fail validation.
+A valid profile contributes a human summary and the optional `personal.policy` object
+to `agentport/context/1`. The personal revision fingerprints the rendered text.
+Ordinary export remains compatible with absent profiles. `context --require-policy`
+requires a valid profile. Validation neither grants rights nor checks client loading.

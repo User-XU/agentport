@@ -5,7 +5,7 @@ memory.
 
 ## Before Writing Memory
 
-Ask:
+First confirm write authorization for the destination. Use these as review questions, not a questionnaire for the user.
 
 1. Is this stable beyond the current chat?
 2. Is it safe to sync?
@@ -30,4 +30,4 @@ Ask:
 - If a fact conflicts with older memory, preserve both with dates and ask for
   review when the conflict matters.
 - Do not turn suggestions into rules without user intent.
-- When uncertain, route to an inbox or ask the user before making it durable.
+- If scope is uncertain, keep the proposal in the conversation. Inbox writes also require authorization.

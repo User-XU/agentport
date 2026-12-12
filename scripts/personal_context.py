@@ -10,6 +10,7 @@ import re
 import sys
 
 from context_io import checked
+from context_policy import describe, load_policy
 from context_privacy import risk
 from handoff import LOGS, read_entry
 
@@ -51,11 +52,15 @@ def excerpt(root: Path, name: str) -> tuple[str, str]:
         raise ValueError("Missing or invalid date on personal context") from None
 
 
-def user_context(root: Path) -> dict:
+def user_context(root: Path, *, require_policy: bool = False) -> dict:
     """Derive only marked text. The fingerprint excludes unselected private text."""
     sections = [excerpt(root, name) for name in DOCUMENTS]
     body = "\n\n".join(content for content, _ in reversed(sections))
+    policy = load_policy(root, required=require_policy)
+    if policy is not None:
+        body += "\n\n" + describe(policy)
     return {
+        **({"policy": policy} if policy is not None else {}),
         "revision": hashlib.sha256(body.encode()).hexdigest()[:20],
         "updated": max(day for _, day in sections),
         "body": body,
@@ -63,13 +68,14 @@ def user_context(root: Path) -> dict:
 
 
 def render(
-    root: Path, project: Path | None, task: str | None, layout: str, fmt: str, budget: int
+    root: Path, project: Path | None, task: str | None, layout: str, fmt: str, budget: int,
+    *, require_policy: bool = False,
 ) -> str:
     from context_commands import layout_for, SOURCES
 
     if project is None and task is not None:
         raise ValueError("Choose an explicit --project before selecting a task")
-    personal = user_context(root)
+    personal = user_context(root, require_policy=require_policy)
     data = {"schema": "agentport/context/1", "personal": personal}
     parts = [
         "# 个人协作上下文",
@@ -118,7 +124,8 @@ def render(
 def run(args) -> int:
     project = Path(args.project).expanduser() if args.project else None
     text = render(
-        Path(args.public).expanduser(), project, args.task, args.layout, args.format, args.budget
+        Path(args.public).expanduser(), project, args.task, args.layout, args.format, args.budget,
+        require_policy=args.require_policy,
     )
     sys.stdout.buffer.write(text.encode("utf-8"))
     return 0
@@ -129,6 +136,7 @@ def add_personal_command(parsers):
     cli.add_argument(
         "--public", required=True, help="Explicit directory containing instructions and memory"
     )
+    cli.add_argument("--require-policy", action="store_true", help="Require the validated delivery policy")
     cli.add_argument("--project", help="One explicit project. Include only marked local guidance")
     cli.add_argument("--task", help="Exact slug, only with --project")
     cli.add_argument("--layout", choices=["auto", *LOGS], default="auto")
