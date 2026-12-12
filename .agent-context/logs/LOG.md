@@ -75,3 +75,12 @@
 2026-12-13 | update | five-step task workflow
 - Align the two README diagrams and the architecture guide with scoped execution,
   independent verification and optional, authorized handoffs.
+
+2026-12-13 | update | task-driven context and validation
+- Separate daily work from explicit machine and project setup. Require a project target.
+- Add a closed public policy and strict export with support for legacy input.
+- Cover paraphrase independence, malformed profiles and read-only visits with regression tests.
+
+2026-12-13 | update | deliverable review
+- Describe the three design components and how they relate to five responsibilities.
+- Review final artifacts against the request and supporting material for independent use.

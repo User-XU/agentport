@@ -10,11 +10,12 @@ from pathlib import Path
 
 from audit_context import audit
 from context_commands import add_context_commands
+from context_policy import add_policy_command
 from context_privacy import risk
 from personal_context import add_personal_command
 from evolve_memory import classify_text, write_candidate
 from init_machine import init_machine
-from init_project import copy_project_template
+from init_project import copy_project_template, explicit_target
 
 
 def print_copy_result(result: dict[str, list[str]]) -> None:
@@ -37,7 +38,7 @@ def cmd_init_machine(args: argparse.Namespace) -> int:
 def cmd_init_project(args: argparse.Namespace) -> int:
     """Initialize project-level context."""
 
-    result = copy_project_template(Path(args.target).expanduser().resolve(), force=args.force, dry_run=args.dry_run)
+    result = copy_project_template(args.target, force=args.force, dry_run=args.dry_run)
     print_copy_result(result)
     return 0
 
@@ -82,14 +83,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="AgentPort CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    init_machine_parser = subparsers.add_parser("init-machine", help="Create machine-level agent-entry files")
+    init_machine_parser = subparsers.add_parser("init-machine", help="Explicit one-time setup of machine entry files")
     init_machine_parser.add_argument("--target", default=".", help="Target directory for machine context")
     init_machine_parser.add_argument("--force", action="store_true", help="Overwrite existing files")
     init_machine_parser.add_argument("--dry-run", action="store_true", help="Show actions without writing")
     init_machine_parser.set_defaults(func=cmd_init_machine)
 
-    init_project_parser = subparsers.add_parser("init-project", help="Create project-level agent context files")
-    init_project_parser.add_argument("--target", default=".", help="Target project directory")
+    init_project_parser = subparsers.add_parser("init-project", help="Explicit setup only. Use context for a normal project visit")
+    init_project_parser.add_argument("--target", required=True, type=explicit_target, help="Explicit target project directory")
     init_project_parser.add_argument("--force", action="store_true", help="Overwrite existing files")
     init_project_parser.add_argument("--dry-run", action="store_true", help="Show actions without writing")
     init_project_parser.set_defaults(func=cmd_init_project)
@@ -110,6 +111,7 @@ def build_parser() -> argparse.ArgumentParser:
     route_parser.set_defaults(func=cmd_route)
 
     add_personal_command(subparsers)
+    add_policy_command(subparsers)
     add_context_commands(subparsers)
     return parser
 

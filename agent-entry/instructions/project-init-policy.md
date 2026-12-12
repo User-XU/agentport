@@ -1,23 +1,7 @@
-# Project Init Policy
+# Project setup is opt-in
 
-Use this policy when entering a new repository or workspace.
+For normal work use the directory as it is. Respect existing entrypoints, project rules and checks. Missing metadata is a valid state. Do not create .agent-context or copy a template on a visit, lookup or resume.
 
-## New Project Checklist
+Only an explicit request for project initialization calls for setup. Inspect existing files, preview the selected target with `init-project --target PATH --dry-run`, and preserve existing rules and logs. Use the project's native format when it already has one. Overwriting existing content requires separate authority.
 
-1. Inspect the target directory before writing.
-2. Look for existing agent entry files such as `AGENTS.md`, `CLAUDE.md`, and
-   `HERMES.md`.
-3. Look for existing project docs such as `README.md`, `SCHEMA.md`, and
-   contribution or test docs.
-4. If no project context exists, initialize `.agent-context/` with the project
-   template.
-5. Keep generated placeholders generic until the user confirms project-specific
-   rules.
-6. Run an audit before syncing generated context.
-
-## Do Not
-
-- Do not overwrite an existing project rule file without explicit intent.
-- Do not promote local machine paths into project memory.
-- Do not store credentials, raw logs, or private session state in synced files.
-- Do not treat a temporary task summary as durable memory without review.
+Review placeholders and audit before any authorized sync. Keep raw logs, credentials, local state and private data out of shared files.

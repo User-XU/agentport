@@ -3,7 +3,13 @@
 Use `/opt/anaconda3/bin/python` for these commands on the author's Mac. On other
 machines, use a suitable Python 3.10+ interpreter.
 
-## Initialize A Machine Context
+## Daily use
+
+Start with `agent-entry/instructions/agent-rules.md` or your configured shared
+rules. Use existing project conventions. A normal visit requires no setup.
+For a portable profile see [personal context](personal-context.md).
+
+## One-time machine setup on request
 
 ```bash
 /opt/anaconda3/bin/python scripts/agentport.py init-machine --target ~/AgentContext
@@ -25,7 +31,9 @@ Read ~/AgentContext/agent-entry/init/new-machine-agent-init.md, then follow the
 instructions and memories under ~/AgentContext/agent-entry/.
 ```
 
-## Initialize A Project Context
+## Optional project setup
+
+Only initialize a project when requested. Preview with `--dry-run` first. A target is required.
 
 ```bash
 /opt/anaconda3/bin/python scripts/agentport.py init-project --target /path/to/project
