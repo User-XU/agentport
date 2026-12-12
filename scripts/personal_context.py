@@ -101,6 +101,7 @@ def render(
         if task is not None:
             entry = read_entry(project, layout, task)
             data["handoff"] = entry.data()
+            data["notice"] = "History only. Check current evidence and authorization before acting."
             parts.extend(
                 ["## 本次任务的历史交接", "历史进度仅供核对，不代表新的授权。", entry.markdown()]
             )

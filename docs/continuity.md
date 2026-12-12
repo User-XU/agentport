@@ -1,4 +1,4 @@
-# AgentPort 0.2 · 跨 Agent 任务交接
+# AgentPort 0.4 · 跨 Agent 任务交接
 
 以一个正在排查推荐效果的任务为例。开发端只把已知结果、证据和下一步留在项目日志。研究端接手时能看到这六行，无须复制整个会话。以下命令在 AgentPort 仓库根目录运行，样本为虚构数据。
 
@@ -12,6 +12,14 @@ python3 scripts/agentport.py record --target "$p" --task ranking-demo --file exa
 ```
 
 第一条 record 只预览。核对内容、项目和授权后才使用第二条。对于现有项目，可直接使用已初始化的项目根目录。knowledge 类型的库沿用原来的 log.md，不运行 init-project。两套目录同时存在时用 --layout 指明。
+
+## 接手时区分历史与现状
+
+```bash
+python3 scripts/agentport.py pack --target "$p" --task ranking-demo --host work --review
+```
+
+首次核对只返回交接版本和可验证的结论。第二次加 --prior 和同项目同任务上一次的 20 位版本号。即使是当天写入，版本改变也会返回 changed。核对 Git 时，--expected-head 接收目标提交号，--remote-head 只接收本次独立查询得到的分支顶端完整提交号。只读本机 HEAD，不主动联网。不同的提交号不能推断合并状态。host_loaded 保留为 unknown，需要真实新会话证明。历史交接不会授权提交或推送。纯 Markdown 沿用原六字段，无需转换日志。
 
 ## 换一个 Agent
 

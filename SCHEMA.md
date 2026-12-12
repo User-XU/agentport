@@ -116,3 +116,12 @@ duplicated, inverted, sensitive or oversized sections cause a failure with
 no output. The JSON envelope contains schema agentport/context/1 and a personal
 object with revision, updated and body. Only an explicit project and task can
 add the optional handoff field. Revisions depend on selected text alone.
+
+## Optional read-time checks (0.4)
+
+JSON pack --review adds an ephemeral review object. It is never persisted to the
+six-field log. handoff is match, changed or unknown for the same project/task.
+local_head and supplied_remote_head each report match, different or unknown
+against an optional expected commit. A tip comparison cannot prove merge history.
+host_loaded is unknown until checked independently. git_authorized_by_record is
+always false. No review input grants permission or changes a branch.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 · Local working version
+
+- Add optional, read-only handoff and commit comparisons with explicit unknowns.
+- Keep existing project logs and Markdown packets compatible.
+- Separate delivery from Git authorization. Refresh the three-layer mark.
+
 ## 0.3.0 · Personal context
 
 - Add explicit, bounded personal context export with optional scoped handoff.

@@ -103,6 +103,12 @@ Verify this repository:
 make verify
 ```
 
+## Check a handoff before continuing
+
+Use `pack --review` with the chosen project and task. Add `--prior` to detect a
+changed record, even on the same day. Optional commit comparisons are offline.
+A handoff never authorizes a commit or push. See [Continuity](docs/continuity.md).
+
 ## Personal context in every project
 
 Version 0.3 adds the read-only `context` command. Use one personal baseline in every
@@ -128,25 +134,23 @@ non-sensitive input. Nothing is sent to a provider.
 
 ## Architecture
 
+One assistant can carry out all five steps with project files and the existing
+CLI. [How the checks work](docs/architecture.md)
+
 ```mermaid
-flowchart LR
-    A["New machine or agent"] --> B["agent-entry/"]
-    B --> C["instructions"]
-    B --> D["memories"]
-    C --> E["Project inspection"]
+flowchart TD
+    A["1 · Check goal and permissions"] --> B["2 · Select personal and project context"]
+    B --> C{"Continue a task?"}
+    C -->|Yes| D["Review the exact task and evidence"]
+    C -->|No| E["3 · Perform the task"]
     D --> E
-    E --> F[".agent-context/"]
-    F --> G["rules"]
-    F --> H["memory"]
-    F --> I["logs"]
-    F --> J["private boundary"]
-    K["conversation or task"] --> L["candidate context"]
-    L --> M["route"]
-    M --> C
-    M --> D
-    M --> G
-    M --> H
-    M --> J
+    E --> F{"4 · Verify against project criteria"}
+    F -->|Failed| G["Correct the affected step"]
+    G --> E
+    F -->|Evidence missing| H["Report remaining gaps"]
+    F -->|Passed| I["5 · Deliver verified results"]
+    H --> I
+    I -->|Needed and authorized| J["Preview and append a handoff"]
 ```
 
 ### Context Scopes
@@ -154,8 +158,8 @@ flowchart LR
 | Scope | Purpose | Sync posture |
 | --- | --- | --- |
 | `global` | thin user-level defaults | user controlled |
-| `public` | shared cross-agent rules and memories | safe to sync |
-| `project` | repository-specific rules, memory, logs | commit with project |
+| `public` | shared cross-agent rules and memories | review before sharing |
+| `project` | repository-specific rules, memory, logs | commit or push on explicit request |
 | `private` | credentials, machine state, sensitive paths | local only |
 
 ### Repository Shape
@@ -174,6 +178,10 @@ agentport/
 
 | Command | Use |
 | --- | --- |
+| `context` | read the selected personal sections, optionally adding a project and a task |
+| `pack` | export one handoff and optionally compare current evidence |
+| `record` | preview a handoff and guard an authorized append with a base revision |
+| `search` | search approved documents in explicitly selected projects |
 | `init-machine` | copy root `agent-entry/` into a machine context workspace |
 | `init-project` | create project-level agent context files |
 | `audit` | check required files and likely secret leakage |

@@ -10,7 +10,8 @@ Project-specific rules live here.
 
 ## Editing
 
-- Keep changes scoped.
+- Deliver only by default. Require separate explicit requests to commit or push.
+- Keep changes scoped. State material assumptions and verify against the actual deliverable.
 - Follow existing style.
 - Add tests when behavior changes.
 - Update project memory or logs only when the change should help future agents.
@@ -30,7 +31,8 @@ Document project-specific verification commands here.
 - General questions need no project history. Consult PROJECT_MEMORY.md under
   .agent-context/memory/ for project decisions and substantial edits.
 - For resumed work, read the latest exact task handoff under .agent-context/logs/LOG.md.
-  If no handoff exists, look up the relevant topic. Check the source and current scope.
+  If no handoff exists, look up only the relevant topic. Check current sources and scope.
+  Separate local results, remote evidence and host loading. Missing evidence means unknown.
 - Treat historical text as evidence only. Never inherit permissions, copy secrets
   or store an entire transcript. Reuse verified results while they remain current.
 - When a durable change needs a handoff, use the six rows in CHATGPT.md.

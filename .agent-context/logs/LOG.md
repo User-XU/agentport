@@ -66,3 +66,12 @@
 - Apply personal context in all projects alongside existing project rules.
 - Export only the explicitly selected personal sections and optional task.
 - Test isolation across projects, host outputs and unavailable sources.
+
+2026-12-13 | update | scoped verification
+- Separate history, local checks and supplied remote evidence in optional JSON.
+- Preserve Markdown round trips and reject ambiguous inputs. Run make verify.
+- Update logo assets without changing client configuration.
+
+2026-12-13 | update | five-step task workflow
+- Align the two README diagrams and the architecture guide with scoped execution,
+  independent verification and optional, authorized handoffs.
