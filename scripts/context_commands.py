@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -27,7 +30,7 @@ SOURCES = {
         "SCHEMA.md",
     ),
 }
-NOTICE = "Historical evidence only. Check current instructions, authorization and sources."
+NOTICE = "Historical data only. Verify current evidence. Deliver only by default. Commit and push require separate explicit requests."
 
 
 def layout_for(root: Path, requested: str) -> str:
@@ -94,8 +97,57 @@ def encode(data: dict, budget: int) -> str:
     return text
 
 
-def pack(root: Path, layout: str, task: str | None, host: str, fmt: str, budget: int) -> str:
+def checkout_head(root: Path) -> str | None:
+    """Read just HEAD in this checkout. Never discover a parent, fetch or run a hook."""
+    meta = root / ".git"
+    if meta.is_symlink() or not (meta.is_file() or meta.is_dir()):
+        return None
+    env = {k: os.environ[k] for k in ("PATH", "SystemRoot") if k in os.environ}
+    env.update(GIT_OPTIONAL_LOCKS="0", GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0",
+               GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    try:
+        result = subprocess.run(
+            ["git", "--git-dir=.git", "rev-parse", "--verify", "HEAD"], cwd=root,
+            env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL, timeout=3, check=True,
+        )
+        value = result.stdout.strip().decode("ascii")
+        return value if re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", value) else None
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        return None
+
+
+def review_state(root: Path, revision: str, prior=None, expected=None, remote=None) -> dict:
+    """Compare exact IDs only. A different tip is not evidence of a missing merge."""
+    if prior is not None and not re.fullmatch(r"[0-9a-f]{20}", prior):
+        raise ValueError("Expected a 20 character handoff revision")
+    for oid in (expected, remote):
+        if oid is not None and not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", oid):
+            raise ValueError("Use a full Git commit ID")
+    if remote is not None and (not expected or len(remote) != len(expected)):
+        raise ValueError("A remote observation requires a comparable expected commit")
+
+    def compare(observed):
+        if not observed or not expected:
+            return "unknown"
+        return "match" if observed == expected else "different"
+
+    return {
+        "handoff": "unknown" if not prior else ("match" if prior == revision else "changed"),
+        "local_head": compare(checkout_head(root) if expected else None),
+        "supplied_remote_head": compare(remote),
+        "host_loaded": "unknown",
+        "git_authorized_by_record": False,
+    }
+
+
+def pack(root: Path, layout: str, task: str | None, host: str, fmt: str, budget: int,
+         *, review=False, prior=None, expected=None, remote=None) -> str:
     entry = read_entry(root, layout, task)
+    if any(value is not None for value in (prior, expected, remote)):
+        review = True
+    if review and fmt != "json":
+        raise ValueError("Review requires JSON. Markdown is an exact history record")
     if fmt == "markdown":
         text = entry.markdown() + "\n"
         if len(text.encode()) > budget:
@@ -104,6 +156,8 @@ def pack(root: Path, layout: str, task: str | None, host: str, fmt: str, budget:
     data = {"schema": "agentport/1", "host": host, "notice": NOTICE, **entry.data()}
     age = (date.today() - entry.day).days
     data["age_days"] = age
+    if review:
+        data["review"] = review_state(root, entry.revision, prior, expected, remote)
     if HOSTS[host]:
         data["source"] = {"path": LOGS[layout], "line": entry.line}
         data["check_first"] = [HOSTS[host], SOURCES[layout][0]]
@@ -133,10 +187,15 @@ def run(args: argparse.Namespace) -> int:
         result = search(roots, args.layout, args.query, args.limit)
         text = encode(result, args.budget)
     else:
-        root = Path(args.target).expanduser().resolve()
+        root = Path(args.target).expanduser()
+        if root.is_symlink():
+            raise ValueError("Select the actual project, not a link")
+        root = root.resolve()
         layout = layout_for(root, args.layout)
         if args.command == "pack":
-            text = pack(root, layout, args.task, args.host, args.format, args.budget)
+            text = pack(root, layout, args.task, args.host, args.format, args.budget,
+                        review=args.review, prior=args.prior, expected=args.expected_head,
+                        remote=args.remote_head)
         else:
             entry = parse(load_input(args.file).splitlines(), args.task)
             result = record(root, layout, entry, args.base, args.write)
@@ -175,4 +234,8 @@ def add_context_commands(subparsers):
             cli.add_argument("--budget", type=int, default=4096, help="Maximum output bytes")
         if command == "pack":
             cli.add_argument("--host", choices=HOSTS, default="codex")
+            cli.add_argument("--review", action="store_true", help="Separate current checks from history")
+            cli.add_argument("--prior", help="Previously read handoff revision in this project")
+            cli.add_argument("--expected-head", help="Exact target commit for this project")
+            cli.add_argument("--remote-head", help="Fresh remote branch tip supplied by the caller")
             cli.add_argument("--format", choices=["json", "markdown"], default="json")

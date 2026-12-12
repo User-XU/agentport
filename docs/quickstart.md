@@ -69,7 +69,7 @@ The script returns a recommended bucket such as `project_rules`,
 2. Review generated files.
 3. Edit placeholders.
 4. Run `scripts/agentport.py audit`.
-5. Commit only reviewed public/project context.
+5. Deliver reviewed changes. Commit or push only if explicitly asked for the corresponding action.
 6. Keep `.agent-context/private/` local.
 
 ## Share a task

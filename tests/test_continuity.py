@@ -6,6 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -43,6 +44,70 @@ class Continuity(unittest.TestCase):
 
     def save(self, base="new", entry=None, write=True):
         return record(self.root, self.layout, entry or self.entry, base, write)
+
+    def test_review_unchanged_and_changed_on_same_day(self):
+        prior = self.save()["revision"]
+        args = (self.root, "project", "alpha", "work", "json", 4096)
+        report = json.loads(pack(*args, prior=prior))
+        self.assertEqual("match", report["review"]["handoff"])
+        self.save(prior, parse(example(goal="第二次更新").splitlines(), "alpha"))
+        current = json.loads(pack(*args, prior=prior))
+        self.assertEqual("changed", current["review"]["handoff"])
+        self.assertEqual(report["age_days"], current["age_days"])
+        self.assertFalse(current["review"]["git_authorized_by_record"])
+
+    def test_heads_cannot_imply_client_status(self):
+        self.save()
+        with patch("context_commands.checkout_head", return_value="b" * 40):
+            for expected, remote, local_result, remote_result in (
+                ("b"*40, "a"*40, "match", "different"),
+                ("a"*40, "a"*40, "different", "match"),
+                ("a"*40, None, "different", "unknown"),
+            ):
+                raw = pack(self.root, "project", "alpha", "chatgpt", "json", 4096,
+                           expected=expected, remote=remote)
+                self.assertNotIn(expected, raw)
+                result = json.loads(raw)["review"]
+                self.assertEqual(local_result, result["local_head"])
+                self.assertEqual(remote_result, result["supplied_remote_head"])
+                self.assertEqual("unknown", result["host_loaded"])
+                self.assertFalse(result["git_authorized_by_record"])
+
+    def test_unknown_and_legacy_are_distinct(self):
+        self.save()
+        before = self.log.read_bytes()
+        for host in HOSTS:
+            args = (self.root, "project", "alpha", host, "json", 4096)
+            legacy, modern = json.loads(pack(*args)), json.loads(pack(*args, review=True))
+            self.assertNotIn("review", legacy)
+            state = modern.pop("review")
+            self.assertEqual(legacy, modern)
+            self.assertEqual("unknown", state["handoff"])
+            self.assertEqual("unknown", state["local_head"])
+            self.assertFalse(state["git_authorized_by_record"])
+        self.assertEqual(before, self.log.read_bytes())
+
+    def test_invalid_evidence_is_not_printed(self):
+        self.save()
+        for options in (["--prior", "bad-secret-value"], ["--remote-head", "a"*40],
+                        ["--expected-head", "f"*40, "--remote-head", "2"*64],
+                        ["--review", "--format", "markdown"]):
+            result = cli("pack", "--target", str(self.root), "--task", "alpha",
+                         "--host", "work", *options)
+            self.assertNotEqual(0, result.returncode)
+            self.assertFalse(result.stdout)
+            self.assertNotIn("bad-secret-value", result.stderr)
+
+    def test_missing_git_and_linked_project(self):
+        self.save()
+        raw = pack(self.root, "project", "alpha", "work", "json", 4096,
+                   expected="a"*40, remote="a"*40)
+        self.assertEqual("unknown", json.loads(raw)["review"]["local_head"])
+        link = self.root / "alias"
+        link.symlink_to(self.root, target_is_directory=True)
+        result = cli("pack", "--target", str(link), "--task", "alpha", "--host", "work", "--review")
+        self.assertNotEqual(0, result.returncode)
+        self.assertFalse(result.stdout)
 
     def test_preview_idempotency_and_conflict(self):
         initial = self.log.read_bytes()
