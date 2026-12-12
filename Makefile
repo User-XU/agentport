@@ -1,4 +1,4 @@
-PYTHON ?= /opt/anaconda3/bin/python
+PYTHON ?= $(if $(wildcard /opt/anaconda3/bin/python),/opt/anaconda3/bin/python,python3)
 PYTHON_ENV = PYTHONDONTWRITEBYTECODE=1
 
 .PHONY: test audit audit-machine verify clean

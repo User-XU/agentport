@@ -54,3 +54,9 @@ This runs tests, project audit, and machine-entry audit.
 Copy or symlink `skills/agentport/` into an agent skill directory.
 The skill is not the product. It is only an adapter that teaches compatible
 agents how to operate this repository.
+
+## 6. Resume a named task
+
+Use the [local round trip](continuity.md). Existing projects need no rewrite.
+Use --layout knowledge for a knowledge vault with its own log. Never initialize
+a second project tree just to read the vault.

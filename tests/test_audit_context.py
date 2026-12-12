@@ -49,8 +49,8 @@ class AuditContextTests(unittest.TestCase):
             target.mkdir()
             copy_project_template(target)
             field = "_".join(("api", "key"))
-            token = "sk-proj-" + "abcdefghijklmnopqrstuvwxyz"
-            (target / "notes.md").write_text(f"{field} = '{token}'", encoding="utf-8")
+            sample = "sk-proj-" + "abcdefghijklmnopqrstuvwxyz"
+            (target / "notes.md").write_text(f"{field} = '{sample}'", encoding="utf-8")
 
             result = audit(target, "project")
 

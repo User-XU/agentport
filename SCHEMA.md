@@ -88,3 +88,31 @@ agent-entry/
   memories/runtime-defaults.md
   init/new-machine-agent-init.md
 ```
+
+## Handoff v1
+
+The canonical record is UTF-8 Markdown. See [ranking-demo](examples/ranking-demo.md).
+Use a level-two heading with an ISO calendar date, the literal `handoff |`
+and a lowercase ASCII slug of at most 64 characters, separated by single hyphens.
+The six ordered labels are 目标, 范围, 已验证, 证据, 待核实, 下一步.
+Each line is nonempty and at most 240 characters including Markdown.
+The final exact matching entry in append order wins. Fenced examples are ignored.
+A damaged matching entry, unknown task or insufficient byte budget fails closed.
+
+Default storage is `.agent-context/logs/LOG.md`. The knowledge layout uses
+`log.md` and `_meta/agent-instructions/shared-project-rules.md`.
+JSON packets use schema `agentport/1`, task, date, host, fields, age_days,
+notice and revision. Local hosts also receive relative source and check_first.
+Revision is the first 20 hex digits of SHA-256 over normalized UTF-8 Markdown
+without a trailing newline. It detects changed content within a selected project.
+It is neither a signature nor a global identity. The six fields are historical data.
+
+## Personal context v1
+
+The context command takes one public directory. Each of instructions/README.md
+and memory/MEMORY.md has a frontmatter updated date in YYYY-MM-DD format and one
+pair of standalone markers, shown in docs/personal-context.md. Missing,
+duplicated, inverted, sensitive or oversized sections cause a failure with
+no output. The JSON envelope contains schema agentport/context/1 and a personal
+object with revision, updated and body. Only an explicit project and task can
+add the optional handoff field. Revisions depend on selected text alone.

@@ -103,6 +103,29 @@ Verify this repository:
 make verify
 ```
 
+## Personal context in every project
+
+Version 0.3 adds the read-only `context` command. Use one personal baseline in every
+project and retain its local rules. Add one specific task only when needed.
+See the [portable context guide](docs/personal-context.md). No client configuration
+changes or account access are required to generate Markdown.
+
+## Resume work across agents
+
+Version 0.2 adds a portable task record to the existing project log. Start with
+the [walkthrough](docs/continuity.md) or [sample](examples/ranking-demo.md).
+No service, database or global installation is required.
+
+```bash
+python3 scripts/agentport.py pack --target /path/to/project --task ranking-demo --host codex
+python3 scripts/agentport.py pack --target /path/to/project --task ranking-demo --host chatgpt --format markdown
+python3 scripts/agentport.py search --target /path/to/project --query "validation rules"
+```
+
+Use `record --file PATH --task TASK` to preview. Appends require explicit
+`--write --base REVISION`. For a new task the base is `new`. Use only reviewed,
+non-sensitive input. Nothing is sent to a provider.
+
 ## Architecture
 
 ```mermaid

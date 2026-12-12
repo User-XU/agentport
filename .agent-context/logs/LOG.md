@@ -31,7 +31,7 @@
   publication and verification scaffolding.
 
 2026-05-24 | move | standalone GitHub project preparation
-- Path: /Users/xuxiangyang/portable-agent-context-system
+- Path: [local workspace]/portable-agent-context-system
 - Note: Moved the project outside the Obsidian vault so it can become an
   independent GitHub repository.
 
@@ -52,3 +52,17 @@
 - Path: README.md
 - Note: Added a Chinese README and language switch links so the project has a
   bilingual GitHub landing page.
+
+2026-12-12 | update | task continuity
+- Added portable handoffs, explicit multi-project lookup and context boundary tests.
+- Reuse the project log. Candidate inbox entries are pending review.
+- Verify using make verify and the sample in docs/continuity.md.
+
+2026-12-13 | update | privacy and scoped resumption
+- Reject likely identifying data at handoff boundaries and withhold private path details.
+- Allow omitted task names only for an unambiguous project log. Verify via make verify.
+
+2026-12-13 | update | portable personal context
+- Apply personal context in all projects alongside existing project rules.
+- Export only the explicitly selected personal sections and optional task.
+- Test isolation across projects, host outputs and unavailable sources.

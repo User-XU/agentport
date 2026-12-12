@@ -96,3 +96,21 @@ A file-first system is easier to:
 
 Databases can be added later. They should accelerate retrieval, not replace the
 governance model.
+
+## Task continuity
+
+The CLI passes explicitly selected roots to context_commands. It reads known
+context documents on demand without maintaining a second index. A handoff is
+a task-scoped log entry. The handoff module validates exact identity, freshness
+on append, format and likely sensitive text. context_io checks relative paths
+and serializes local appends. Clients need no shared provider account.
+See [handoffs](continuity.md) for examples and limitations.
+
+## Personal context and project boundaries
+
+The read-only context command reads two explicit, marked sections from a personal
+directory. Its default output is identical inside and outside repositories.
+Projects inherit this layer and retain their own rules. If both a project root
+and a task are supplied, only the latest valid handoff for that pair is appended.
+A handoff conveys no new authorization. No client installation, user profile
+discovery, background process or provider settings are involved.

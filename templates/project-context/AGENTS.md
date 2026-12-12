@@ -1,18 +1,8 @@
 # AGENTS.md
 
+Apply the available personal context in this project, then follow the current project rules and verify local evidence. When the personal source is unavailable, use the supplied context and identify material gaps. Never load another project’s history by default.
+
 Codex entrypoint for this project.
 
-## Start Here
-
-1. Read `.agent-context/rules/project-rules.md`.
-2. Read `.agent-context/memory/PROJECT_MEMORY.md`.
-3. Check `.agent-context/logs/LOG.md` for recent durable changes.
-4. Inspect live project state before editing.
-
-## Rules
-
-- Project rules override global preferences for this repository.
-- Do not write secrets or local machine state into synced files.
-- Keep edits scoped to the user's request.
-- Update `.agent-context/logs/LOG.md` for durable context changes.
-
+Read `.agent-context/rules/project-rules.md` first. Use its task selection
+rules and inspect current project state before making changes.

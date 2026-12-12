@@ -30,3 +30,14 @@ If you find a context leakage risk, document:
 - which file or workflow is involved
 - whether the risk affects generated templates, audit logic, or docs
 - a minimal reproduction when possible
+
+## Context boundaries
+
+Review before sharing. A heuristic scan cannot prove that material is safe.
+The route command refuses empty or credential-like writes. Inbox entries are
+unreviewed, even if safe_to_sync is true. New project templates ignore inbox
+and private files except the private README. Check ignore rules in older projects.
+The audit skips symlinks, private directories, unreadable encodings, files above
+1 MB and unsupported formats. Missing or linked required files fail the audit.
+Run against trusted local roots. File checks do not protect against hostile
+processes replacing directories concurrently. No command uploads a handoff.

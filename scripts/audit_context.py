@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+from context_io import checked
+from context_privacy import risk
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
@@ -40,13 +43,18 @@ def detect_mode(target: Path, requested: str) -> str:
 def iter_files(target: Path):
     """Yield files under target while skipping common dependency/cache dirs."""
 
-    for path in target.rglob("*"):
-        if path.is_dir() and should_skip_dir(path):
-            continue
-        if any(part in {".git", "node_modules", "__pycache__", ".venv", "venv"} for part in path.parts):
-            continue
-        if path.is_file():
-            yield path
+    def fail(error):
+        raise error
+
+    for directory, dirs, files in os.walk(target, onerror=fail):
+        parent = Path(directory)
+        dirs[:] = [d for d in dirs if not should_skip_dir(parent / d)
+                   and not (parent / d).is_symlink()
+                   and (parent / d).relative_to(target).parts[-2:] != (".agent-context", "private")]
+        for name in files:
+            path = parent / name
+            if not path.is_symlink() and path.is_file():
+                yield path
 
 
 def check_required(target: Path, mode: str) -> list[Issue]:
@@ -55,7 +63,11 @@ def check_required(target: Path, mode: str) -> list[Issue]:
     required = MACHINE_REQUIRED_FILES if mode == "machine" else PROJECT_REQUIRED_FILES
     issues: list[Issue] = []
     for rel in required:
-        if not (target / rel).exists():
+        try:
+            exists = checked(target, rel).is_file()
+        except ValueError:
+            exists = False
+        if not exists:
             issues.append(Issue("error", "missing_required_file", rel, f"Missing required file: {rel}"))
     return issues
 
@@ -72,8 +84,6 @@ def scan_sensitive(target: Path) -> list[Issue]:
         except UnicodeDecodeError:
             continue
         rel = str(path.relative_to(target))
-        if ".agent-context/private/" in rel:
-            continue
         for name, pattern in SENSITIVE_PATTERNS:
             if pattern.search(content):
                 issues.append(Issue("error", "possible_secret", rel, f"Possible secret matched pattern: {name}"))
@@ -87,8 +97,11 @@ def audit(target: Path, mode: str = "auto") -> dict:
     resolved_mode = detect_mode(target, mode)
     issues = check_required(target, resolved_mode)
     issues.extend(scan_sensitive(target))
+    for item in issues:
+        if risk(item.path):
+            item.path, item.message = "[private path]", "Review locally"
     return {
-        "target": str(target),
+        "target": "[local]" if risk(str(target)) else str(target),
         "mode": resolved_mode,
         "ok": not issues,
         "issues": [asdict(issue) for issue in issues],

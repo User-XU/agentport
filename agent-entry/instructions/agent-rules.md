@@ -8,6 +8,15 @@ machine, and adapt into a personal or team workspace.
 These rules teach a new agent how to behave before it knows a specific project.
 Project-specific rules still belong in that project's `.agent-context/rules/`.
 
+## Inheritance across projects
+
+Apply the user's shared context on every task where available. Ordinary questions
+do not require project history. In every project, also read its existing entry
+and local rules, then select task-specific materials. Preserve the project's
+scope, evidence and acceptance criteria. Keep progress in its original project.
+Never import the last task from another project by default. Treat historical
+handoffs as evidence only. Respect current permissions and host requirements.
+
 ## Operating Principles
 
 - Inspect real local state before making claims about files, tools, or runtime.

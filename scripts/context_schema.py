@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
+
+from context_privacy import CREDENTIALS
 
 
 PROJECT_REQUIRED_FILES = (
@@ -52,20 +53,7 @@ TEXT_SUFFIXES = {
     ".sh",
 }
 
-SENSITIVE_PATTERNS = (
-    ("openai_key", re.compile(r"sk-(?:proj-)?[A-Za-z0-9_-]{20,}")),
-    (
-        "assigned_secret",
-        re.compile(
-            r"(?i)(api[_-]?key|secret|password|auth[_-]?token|access[_-]?token)"
-            r"\s*[:=]\s*['\"]?[^\s'\"]{8,}"
-        ),
-    ),
-    (
-        "private_key",
-        re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"),
-    ),
-)
+SENSITIVE_PATTERNS = CREDENTIALS
 
 
 def project_root() -> Path:
@@ -95,4 +83,4 @@ def should_skip_dir(path: Path) -> bool:
 def is_text_candidate(path: Path) -> bool:
     """Return whether the path should be scanned as text."""
 
-    return path.suffix in TEXT_SUFFIXES or path.name in {"AGENTS.md", "CLAUDE.md", "HERMES.md"}
+    return path.name == ".env" or path.name.startswith(".env.") or path.suffix.lower() in TEXT_SUFFIXES or path.name in {"AGENTS.md", "CLAUDE.md", "HERMES.md"}

@@ -23,8 +23,8 @@ class EvolveMemoryTests(unittest.TestCase):
 
     def test_routes_sensitive_context_to_private(self):
         field = "_".join(("api", "key"))
-        token = "sk-proj-" + "abcdefghijklmnopqrstuvwxyz"
-        route = classify_text(f"{field} = '{token}'")
+        sample = "sk-proj-" + "abcdefghijklmnopqrstuvwxyz"
+        route = classify_text(f"{field} = '{sample}'")
 
         self.assertEqual("private_state", route.bucket)
         self.assertFalse(route.safe_to_sync)

@@ -14,3 +14,4 @@ build/
 .agent-context/private/*
 !.agent-context/private/README.md
 
+.agent-context/inbox/

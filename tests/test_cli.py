@@ -1,12 +1,13 @@
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PYTHON = "/opt/anaconda3/bin/python"
+PYTHON = sys.executable
 
 
 class CliTests(unittest.TestCase):

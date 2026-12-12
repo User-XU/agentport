@@ -9,6 +9,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 from audit_context import audit
+from context_commands import add_context_commands
+from context_privacy import risk
+from personal_context import add_personal_command
 from evolve_memory import classify_text, write_candidate
 from init_machine import init_machine
 from init_project import copy_project_template
@@ -20,7 +23,7 @@ def print_copy_result(result: dict[str, list[str]]) -> None:
     for key in ("created", "skipped"):
         print(f"{key}: {len(result[key])}")
         for path in result[key]:
-            print(f"  {path}")
+            print("  [private path]" if risk(path) else f"  {path}")
 
 
 def cmd_init_machine(args: argparse.Namespace) -> int:
@@ -62,7 +65,7 @@ def cmd_route(args: argparse.Namespace) -> int:
     payload = asdict(route)
     if args.write:
         path = write_candidate(Path(args.root).expanduser().resolve(), candidate, route)
-        payload["written_path"] = str(path)
+        payload["written_path"] = str(path.relative_to(Path(args.root).expanduser().resolve()))
     if args.format == "json":
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
@@ -106,6 +109,8 @@ def build_parser() -> argparse.ArgumentParser:
     route_parser.add_argument("--root", default=".", help="Project root for --write")
     route_parser.set_defaults(func=cmd_route)
 
+    add_personal_command(subparsers)
+    add_context_commands(subparsers)
     return parser
 
 
@@ -114,7 +119,12 @@ def main() -> int:
 
     parser = build_parser()
     args = parser.parse_args()
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (OSError, UnicodeError):
+        parser.error("Context file unavailable or invalid UTF-8")
+    except ValueError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

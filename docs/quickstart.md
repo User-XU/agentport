@@ -71,3 +71,9 @@ The script returns a recommended bucket such as `project_rules`,
 4. Run `scripts/agentport.py audit`.
 5. Commit only reviewed public/project context.
 6. Keep `.agent-context/private/` local.
+
+## Share a task
+
+[Run a local handoff](continuity.md) with the sample task in a temporary project.
+A new project includes CHATGPT.md for manual use in ChatGPT project instructions.
+Check the destination and review content before copying it.

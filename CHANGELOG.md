@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 · Personal context
+
+- Add explicit, bounded personal context export with optional scoped handoff.
+- Keep project rules in effect across supported agents. Include Work as a portable target.
+- Verify independent projects, safe defaults and no cross-project history.
+
+## 0.2.0 · Local working version
+
+- Add exact-task packets, version-checked log appends and bounded reference search.
+- Support knowledge vaults, ChatGPT Markdown and three local host entries.
+- Refuse sensitive writes, avoid same-second inbox collisions, prune private directories and reject linked context paths.
+- Keep existing route, audit and initialization commands.
+
 ## 0.1.0 - 2026-05-24
 
 - Renamed the project to AgentPort.

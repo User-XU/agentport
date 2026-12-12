@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from context_io import checked
+from context_privacy import risk
 from context_schema import template_root
 
 
@@ -22,10 +24,14 @@ def copy_project_template(target: Path, *, force: bool = False, dry_run: bool = 
     result = {"created": [], "skipped": []}
     project_name = target.name
     for src in sorted(template.rglob("*")):
+        if src.is_symlink():
+            raise ValueError("Unexpected template link")
         if src.is_dir():
             continue
         rel = src.relative_to(template)
-        dst = target / rel
+        dst = checked(target, str(rel))
+        if force and dst.exists() and dst.stat().st_nlink > 1:
+            raise ValueError("Refusing to overwrite linked file")
         if dst.exists() and not force:
             result["skipped"].append(str(dst))
             continue
@@ -49,7 +55,7 @@ def main() -> int:
     for key in ("created", "skipped"):
         print(f"{key}: {len(result[key])}")
         for path in result[key]:
-            print(f"  {path}")
+            print("  [private path]" if risk(path) else f"  {path}")
     return 0
 
 

@@ -9,8 +9,10 @@ import re
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
-from context_schema import SENSITIVE_PATTERNS
+from context_io import checked
+from context_privacy import CREDENTIALS, risk
 
 
 RULE_WORDS = ("must", "always", "never", "rule", "policy", "必须", "总是", "永远", "不要", "规则", "约束")
@@ -30,7 +32,11 @@ class Route:
 def contains_sensitive(text: str) -> bool:
     """Return whether text looks sensitive."""
 
-    return any(pattern.search(text) for _, pattern in SENSITIVE_PATTERNS)
+    return any(pattern.search(text) for _, pattern in CREDENTIALS)
+
+
+def safe_text(text: str) -> bool:
+    return risk(text) is None
 
 
 def has_any(text: str, words: tuple[str, ...]) -> bool:
@@ -46,8 +52,8 @@ def classify_text(text: str) -> Route:
     compact = re.sub(r"\s+", " ", text).strip()
     if not compact:
         return Route("discard", "high", "empty candidate", False)
-    if contains_sensitive(compact):
-        return Route("private_state", "high", "candidate appears to contain a secret or credential", False)
+    if not safe_text(text) or contains_sensitive(compact):
+        return Route("private_state", "high", "candidate may contain credentials or private context", False)
     if has_any(compact, RULE_WORDS) and has_any(compact, PROJECT_WORDS):
         return Route("project_rules", "medium", "candidate looks like a project-specific behavior rule", True)
     if has_any(compact, RULE_WORDS):
@@ -64,25 +70,25 @@ def classify_text(text: str) -> Route:
 def write_candidate(root: Path, text: str, route: Route) -> Path:
     """Write candidate to a review inbox for later human confirmation."""
 
-    stamp = datetime.now().strftime("%Y%m%d%H%M%S")
-    out_dir = root / ".agent-context" / "inbox"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{stamp}-{route.bucket}.md"
-    path.write_text(
-        "\n".join(
-            [
-                "---",
-                f"bucket: {route.bucket}",
-                f"confidence: {route.confidence}",
-                f"safe_to_sync: {str(route.safe_to_sync).lower()}",
-                "---",
-                "",
-                text.strip(),
-                "",
-            ]
-        ),
-        encoding="utf-8",
+    if route != classify_text(text) or route.bucket in {"private_state", "discard"}:
+        raise ValueError("Refusing to persist a sensitive, empty or misclassified candidate")
+    stamp = datetime.now().strftime("%Y%m%d%H%M%S") + "-" + uuid4().hex
+    path = checked(root, f".agent-context/inbox/{stamp}-{route.bucket}.md")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    content = "\n".join(
+        [
+            "---",
+            f"bucket: {route.bucket}",
+            f"confidence: {route.confidence}",
+            f"safe_to_sync: {str(route.safe_to_sync).lower()}",
+            "---",
+            "",
+            text.strip(),
+            "",
+        ]
     )
+    with path.open("x", encoding="utf-8") as output:
+        output.write(content)
     return path
 
 
@@ -100,8 +106,11 @@ def main() -> int:
     route = classify_text(candidate)
     payload = asdict(route)
     if args.write:
-        path = write_candidate(Path(args.root).expanduser().resolve(), candidate, route)
-        payload["written_path"] = str(path)
+        try:
+            path = write_candidate(Path(args.root).expanduser().resolve(), candidate, route)
+        except (OSError, ValueError):
+            parser.error("Candidate refused or inbox unavailable")
+        payload["written_path"] = str(path.relative_to(Path(args.root).expanduser().resolve()))
     if args.format == "json":
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:

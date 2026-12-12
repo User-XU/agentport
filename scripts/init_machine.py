@@ -7,6 +7,8 @@ import argparse
 import shutil
 from pathlib import Path
 
+from context_io import checked
+from context_privacy import risk
 from context_schema import agent_entry_root
 
 
@@ -15,10 +17,14 @@ def copy_tree(template: Path, target: Path, *, force: bool = False, dry_run: boo
 
     result = {"created": [], "skipped": []}
     for src in sorted(template.rglob("*")):
+        if src.is_symlink():
+            raise ValueError("Unexpected template link")
         if src.is_dir():
             continue
         rel = src.relative_to(template)
-        dst = target / rel
+        dst = checked(target, str(rel))
+        if force and dst.exists() and dst.stat().st_nlink > 1:
+            raise ValueError("Refusing to overwrite linked file")
         if dst.exists() and not force:
             result["skipped"].append(str(dst))
             continue
@@ -46,7 +52,7 @@ def main() -> int:
     for key in ("created", "skipped"):
         print(f"{key}: {len(result[key])}")
         for path in result[key]:
-            print(f"  {path}")
+            print("  [private path]" if risk(path) else f"  {path}")
     return 0
 
 
